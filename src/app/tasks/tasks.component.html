@@ -1,0 +1,52 @@
+<div class="container">
+  <div class="toolbar">
+    <h2>Tareas</h2>
+    <button class="btn btn-primary" (click)="openCreate()">Nueva tarea</button>
+  </div>
+
+  <div class="error" *ngIf="error() as e">
+    {{ e }}
+  </div>
+
+  <!-- Listado de tareas -->
+
+  <ul class="list">
+    @for (t of tasks$ | async; track trackById($index, t); let i = $index) {
+      <li class="item">
+        <input type="checkbox" [checked]="t.completed" (change)="toggle(t.id)" />
+        <div class="content">
+          <div class="title" [class.completed]="t.completed">{{ t.title }}</div>
+          <div class="desc">{{ t.description }}</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary" (click)="openEdit(t)">Editar</button>
+          <button class="btn btn-danger" (click)="remove(t.id)">Eliminar</button>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <!-- Modal para crear/editar -->
+  @if (showModal()) {
+    <div class="modal-backdrop" (click)="closeModal()"></div>
+    <div class="modal">
+      <h3>{{ modalMode() === 'create' ? 'Crear tarea' : 'Editar tarea' }}</h3>
+      <form [formGroup]="form" (ngSubmit)="saveModal()">
+        <div class="field">
+          <label>Título</label>
+          <input type="text" formControlName="title" placeholder="Título de la tarea" />
+          <small class="hint" *ngIf="form.controls.title.touched && form.controls.title.invalid">
+            El título es obligatorio y mínimo 3 caracteres.
+          </small>
+        </div>
+        <div class="field">
+          <label>Descripción</label>
+          <textarea rows="3" formControlName="description" placeholder="Detalles (opcional)"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Guardar</button>
+          <button class="btn btn-secondary" type="button" (click)="closeModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  }
